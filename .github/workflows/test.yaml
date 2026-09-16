@@ -5,42 +5,60 @@ on:
         branches:
             - master
 
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/master' }}
+
 jobs:
     test:
         runs-on: ubuntu-latest
-        name: test
+        name: test (${{ matrix.name }})
         strategy:
             matrix:
-                install-args: ['']
-                php-version: ['8.1']
+                include:
+                    - name: php-8.2
+                      php-version: '8.2'
+                      install-args: ''
+                      composer-cache-suffix: default
+                    - name: php-8.3
+                      php-version: '8.3'
+                      install-args: ''
+                      composer-cache-suffix: default
+                    - name: php-8.4
+                      php-version: '8.4'
+                      install-args: ''
+                      composer-cache-suffix: default
+                    - name: php-8.5
+                      php-version: '8.5'
+                      install-args: ''
+                      composer-cache-suffix: default
+                    - name: php-8.2-prefer-lowest
+                      php-version: '8.2'
+                      install-args: '--prefer-lowest'
+                      composer-cache-suffix: prefer-lowest
             fail-fast: false
         steps:
-            # Cancel previous runs of the same branch
-            - name: cancel
-              uses: styfle/cancel-workflow-action@0.12.1
-              with:
-                  access_token: ${{ github.token }}
-
             - name: checkout
-              uses: actions/checkout@v4
+              uses: actions/checkout@v7
 
             - name: php
-              uses: shivammathur/setup-php@2.30.4
+              uses: shivammathur/setup-php@2.37.2
               with:
                   php-version: ${{ matrix.php-version }}
+                  ini-values: zend.assertions=1
 
             - name: composer-cache-dir
               id: composercache
               run: |
-                  echo "::set-output name=dir::$(composer config cache-files-dir)"
+                  echo "dir=$(composer config cache-files-dir)" >> "$GITHUB_OUTPUT"
 
             - name: composer-cache
-              uses: actions/cache@v4.0.2
+              uses: actions/cache@v6.1.0
               with:
                   path: ${{ steps.composercache.outputs.dir }}
-                  key: composer-${{ hashFiles('**/composer.json') }}-${{ matrix.install-args }}
+                  key: composer-${{ hashFiles('**/composer.json') }}-${{ matrix.composer-cache-suffix }}
                   restore-keys: |
-                      composer-${{ hashFiles('**/composer.json') }}-${{ matrix.install-args }}
+                      composer-${{ hashFiles('**/composer.json') }}-${{ matrix.composer-cache-suffix }}
                       composer-${{ hashFiles('**/composer.json') }}-
                       composer-
 
@@ -48,19 +66,51 @@ jobs:
               run: |
                   composer update ${{ matrix.install-args }} --no-interaction --no-progress --prefer-dist
 
+            - name: dependency-audit
+              run: composer audit --locked --abandoned=fail
+
             - name: phpunit
               run: |
-                  vendor/bin/simple-phpunit --no-coverage
+                  vendor/bin/phpunit --no-coverage --fail-on-phpunit-deprecation --fail-on-risky
+
+    static-analysis:
+        runs-on: ubuntu-latest
+        name: static-analysis
+        steps:
+            - name: checkout
+              uses: actions/checkout@v7
+
+            - name: php
+              uses: shivammathur/setup-php@2.37.2
+              with:
+                  php-version: '8.5'
+                  ini-values: zend.assertions=1
+
+            - name: composer-cache-dir
+              id: composercache
+              run: |
+                  echo "dir=$(composer config cache-files-dir)" >> "$GITHUB_OUTPUT"
+
+            - name: composer-cache
+              uses: actions/cache@v6.1.0
+              with:
+                  path: ${{ steps.composercache.outputs.dir }}
+                  key: composer-${{ hashFiles('**/composer.json') }}
+                  restore-keys: |
+                      composer-${{ hashFiles('**/composer.json') }}
+                      composer-
+
+            - name: composer
+              run: |
+                  composer update --no-interaction --no-progress --prefer-dist
 
             - name: phpstan-cache
-              uses: actions/cache@v4.0.2
+              uses: actions/cache@v6.1.0
               with:
-                  key: phpstan-${{ matrix.php-version }}-${{ matrix.install-args }}-${{ github.ref }}-${{ github.sha }}
+                  key: phpstan-${{ github.ref }}-${{ github.sha }}
                   path: .phpstan-cache
                   restore-keys: |
-                      phpstan-${{ matrix.php-version }}-${{ matrix.install-args }}-${{ github.ref }}-
-                      phpstan-${{ matrix.php-version }}-${{ matrix.install-args }}-
-                      phpstan-${{ matrix.php-version }}-
+                      phpstan-${{ github.ref }}-
                       phpstan-
 
             - name: phpstan

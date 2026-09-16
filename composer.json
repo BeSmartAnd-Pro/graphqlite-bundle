@@ -1,16 +1,17 @@
 {
   "name": "besmartand-pro/graphqlite-bundle",
   "description": "A Symfony bundle for thecodingmachine/graphqlite.",
-  "license": "MIT",
-  "type": "symfony-bundle",
   "keywords": [
     "graphql",
     "bundle",
     "symfony"
   ],
+  "homepage": "https://github.com/BeSmartAnd-Pro/graphqlite-bundle",
+  "type": "symfony-bundle",
+  "license": "MIT",
   "authors": [
     {
-      "name": "David Négrier",
+      "name": "David N\u00e9grier",
       "email": "d.negrier@thecodingmachine.com",
       "homepage": "http://mouf-php.com"
     },
@@ -20,60 +21,68 @@
       "homepage": "https://BeSmartAnd.Pro"
     }
   ],
-  "homepage": "https://github.com/BeSmartAnd-Pro/graphqlite",
   "require": {
-    "besmartand-pro/graphqlite-symfony-validator-bridge": "^1.0",
-    "php": ">=8.1",
+    "php": ">=8.2",
     "ext-json": "*",
+    "thecodingmachine/graphqlite": "^8.3.1",
+    "symfony/config": "^7.4 || ^8.0",
+    "symfony/console": "^7.4 || ^8.0",
+    "symfony/framework-bundle": "^7.4 || ^8.0",
+    "symfony/validator": "^7.4 || ^8.0",
+    "symfony/translation": "^7.4 || ^8.0",
+    "symfony/psr-http-message-bridge": "^7.4 || ^8.0",
+    "nyholm/psr7": "^1.8.2",
     "laminas/laminas-diactoros": "^3",
-    "nyholm/psr7": "^1.1",
-    "symfony/console": "^7|^8",
-    "symfony/framework-bundle": "^7|^8",
-    "symfony/psr-http-message-bridge": "^7|^8",
-    "symfony/translation": "^7|^8",
-    "symfony/validator": "^7|^8",
     "thecodingmachine/cache-utils": "^1",
-    "thecodingmachine/graphqlite": "^8.0"
+    "composer-runtime-api": "^2.0",
+    "besmartand-pro/graphqlite-symfony-validator-bridge": "^1.1",
+    "kcs/class-finder": "^0.6.1",
+    "webmozart/assert": "^1.11 || ^2.0"
   },
   "require-dev": {
-    "beberlei/porpaginas": "^1.2 || ^2.0",
-    "composer/package-versions-deprecated": "^1.8",
-    "ergebnis/composer-normalize": "^2.43",
-    "php-coveralls/php-coveralls": "^2.1.0",
-    "phpstan/phpstan": "^1.8",
-    "phpunit/phpunit": "^8.5.19 || ^9.5.8",
-    "roave/security-advisories": "dev-latest",
-    "symfony/phpunit-bridge": "^7|^8",
-    "symfony/security-bundle": "^7|^8",
-    "symfony/yaml": "^7|^8"
+    "symfony/security-bundle": "^7.4 || ^8.0",
+    "symfony/yaml": "^7.4 || ^8.0",
+    "beberlei/porpaginas": "^2.3",
+    "symfony/phpunit-bridge": "^7.4 || ^8.0",
+    "phpstan/phpstan": "^2",
+    "phpstan/phpstan-symfony": "^2.0",
+    "composer/semver": "^3.4",
+    "overblog/graphiql-bundle": "^0.2 || ^0.3 || ^1",
+    "phpunit/phpunit": "^11.5",
+    "symfony/runtime": "^7.4 || ^8.0"
   },
   "conflict": {
-    "mouf/classname-mapper": "<1.0.2",
-    "phpdocumentor/type-resolver": "<1.4",
-    "symfony/event-dispatcher": "<4.3",
-    "symfony/routing": "<4.3",
-    "symfony/security-core": "<4.3"
+    "symfony/password-hasher": "<6.4",
+    "thecodingmachine/safe": "<3.3"
+  },
+  "scripts": {
+    "phpstan": "phpstan analyse -c phpstan.neon --no-progress",
+    "test": "phpunit"
   },
   "suggest": {
-    "symfony/security-bundle": "To use @Logged or @Right annotations"
+    "ecodev/graphql-upload": "If you want to support file upload inside GraphQL input types (v7/v8)",
+    "symfony/security-bundle": "To use #[Logged] or #[Right] attributes",
+    "overblog/graphiql-bundle": "Install to enable the GraphiQL UI (e.g. /graphiql)."
   },
-  "prefer-stable": true,
   "autoload": {
     "psr-4": {
-      "TheCodingMachine\\GraphQLite\\Bundle\\": ""
+      "TheCodingMachine\\GraphQLite\\Bundle\\": "src"
     }
   },
   "autoload-dev": {
     "psr-4": {
-      "TheCodingMachine\\GraphQLite\\Bundle\\Tests\\": "tests/"
+      "TheCodingMachine\\GraphQLite\\Bundle\\Tests\\": "tests"
     }
   },
+  "extra": {
+    "branch-alias": {
+      "dev-master": "4.0.x-dev"
+    }
+  },
+  "prefer-stable": true,
   "config": {
     "allow-plugins": {
-      "ergebnis/composer-normalize": true
+      "symfony/runtime": false
     }
-  },
-  "scripts": {
-    "phpstan": "phpstan analyse GraphQLiteBundle.php DependencyInjection/ Controller/ Resources/ Security/ -c phpstan.neon --level=7 --no-progress"
   }
 }
