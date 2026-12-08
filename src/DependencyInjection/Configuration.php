@@ -15,7 +15,7 @@ class Configuration implements ConfigurationInterface
         $treeBuilder = new TreeBuilder('graphqlite');
         $rootNode = $treeBuilder->getRootNode();
 
-        $rootNode->info('Read more about GraphQLite available options at: https://graphqlite.thecodingmachine.io/docs/symfony-bundle')
+        $rootNode->info('Read more about GraphQLite bundle options at: https://github.com/thecodingmachine/graphqlite-bundle/blob/master/docs/configuration.rst')
             ->children()
             ->arrayNode('namespace')
                 ->children()
@@ -54,6 +54,11 @@ class Configuration implements ConfigurationInterface
                 ->booleanNode('INCLUDE_TRACE')->defaultFalse()->info('Include stacktrace in output when an error arises')->end()
                 ->booleanNode('RETHROW_INTERNAL_EXCEPTIONS')->defaultFalse()->info('Exceptions are not caught by the engine and propagated to Symfony')->end()
                 ->booleanNode('RETHROW_UNSAFE_EXCEPTIONS')->defaultTrue()->info('Exceptions that do not implement ClientAware interface are not caught by the engine and propagated to Symfony.')->end()
+                ->end()
+            ->end()
+            ->arrayNode('schema')
+                ->children()
+                ->booleanNode('auto_reload')->defaultValue('%kernel.debug%')->info('Check controller and type files for changes on every request, so that an edit shows up without clearing the cache. Defaults to kernel.debug.')->end()
                 ->end()
             ->end()
             ->arrayNode('security')

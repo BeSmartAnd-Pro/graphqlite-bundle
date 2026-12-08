@@ -67,6 +67,12 @@ class GraphQLiteExtension extends Extension
         $container->setParameter('graphqlite.namespaces.controllers', $controllers);
         $container->setParameter('graphqlite.namespaces.types', $types);
 
+        if (!isset($config['schema'])) {
+            $config['schema'] = [];
+        }
+        \assert(\is_array($config['schema']));
+        $autoReload = $container->getParameterBag()->resolveValue($config['schema']['auto_reload'] ?? '%kernel.debug%');
+
         if (!isset($config['security'])) {
             $config['security'] = [];
         }
@@ -76,6 +82,7 @@ class GraphQLiteExtension extends Extension
 
         $container->setParameter('graphqlite.namespace.controllers', array_merge(...array_values($controllers)));
         $container->setParameter('graphqlite.namespace.types', array_merge(...array_values($types)));
+        $container->setParameter('graphqlite.schema.auto_reload', (bool) $autoReload);
         $container->setParameter('graphqlite.security.enable_login', $enableLogin);
         $container->setParameter('graphqlite.security.enable_me', $enableMe);
         $container->setParameter('graphqlite.security.disableIntrospection', !($config['security']['introspection'] ?? true));

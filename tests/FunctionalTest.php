@@ -2,6 +2,7 @@
 
 namespace TheCodingMachine\GraphQLite\Bundle\Tests;
 
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Symfony\Component\HttpFoundation\Request;
@@ -97,6 +98,26 @@ class FunctionalTest extends TestCase
                 ]
             ]
         ], $result);
+    }
+
+    #[DataProvider('schemaCachingModeProvider')]
+    public function testSchemaCachingFollowsDebugUnlessOverridden(string $environment, bool $debug, ?bool $autoReload, string $expectedMode): void
+    {
+        $kernel = new GraphQLiteTestingKernel(debug: $debug, environment: $environment, schemaAutoReload: $autoReload);
+        $kernel->boot();
+
+        $calls = $kernel->getContainer()->getParameter('graphqlite.tests.schema_factory_calls')['default'];
+
+        $this->assertContains($expectedMode, $calls);
+        $this->assertNotContains($expectedMode === 'devMode' ? 'prodMode' : 'devMode', $calls);
+    }
+
+    public static function schemaCachingModeProvider(): iterable
+    {
+        yield 'staging without debug caches the schema' => ['staging', false, null, 'prodMode'];
+        yield 'prod with debug reloads the schema' => ['prod', true, null, 'devMode'];
+        yield 'staging can ask to keep reloading' => ['staging', false, true, 'devMode'];
+        yield 'dev can ask to keep caching' => ['dev', true, false, 'prodMode'];
     }
 
     public function testErrors(): void

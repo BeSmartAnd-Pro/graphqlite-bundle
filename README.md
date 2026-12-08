@@ -41,6 +41,8 @@ graphqlite_bundle:
   resource: '@GraphQLiteBundle/Resources/config/routes.php'
 ```
 
+The [upstream documentation](docs/index.rst) describes the single-schema configuration. For multiple schemas, use `namespaces` below.
+
 ### Configure namespaces
 
 Configure independent schemas using the fork's `namespaces` map. Each schema may scan several PHP namespaces:
@@ -74,6 +76,8 @@ services apply to every schema. Each schema has a separate discovery cache and r
 php bin/console graphqlite:dump-schema admin
 php bin/console graphqlite:dump-schema default --output=schema.graphql
 ```
+
+Set `graphqlite.schema.auto_reload` to control schema discovery on each request. By default it follows `kernel.debug`. This setting applies to all configured schemas, and each keeps its own cache.
 
 ## Upgrading from 3.x
 

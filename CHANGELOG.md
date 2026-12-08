@@ -1,5 +1,11 @@
 # Changelog
 
+## 4.1.0
+
+- Merge upstream bundle v7.7.0, including configurable schema auto-reload and upstream documentation.
+- Preserve independent namespace discovery, routing and caches for each schema.
+- Exclude GraphQL PHP 15.52.1 and newer because GraphQLite 8.4.0 cannot load its mutable types with those releases. GraphQL PHP 15.52.0 is supported.
+
 ## 4.0.0 — 2026-09-16
 
 ### Compatibility

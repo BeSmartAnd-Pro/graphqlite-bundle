@@ -53,7 +53,8 @@
   },
   "conflict": {
     "symfony/password-hasher": "<6.4",
-    "thecodingmachine/safe": "<3.3"
+    "thecodingmachine/safe": "<3.3",
+    "webonyx/graphql-php": ">=15.52.1"
   },
   "scripts": {
     "phpstan": "phpstan analyse -c phpstan.neon --no-progress",
@@ -76,7 +77,7 @@
   },
   "extra": {
     "branch-alias": {
-      "dev-master": "4.0.x-dev"
+      "dev-master": "4.1.x-dev"
     }
   },
   "prefer-stable": true,
